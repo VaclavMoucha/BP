@@ -6,148 +6,109 @@
     <meta name="robots" content="noindex" />
     <title>Administrace | Laboratoř bateriových systémů a emobility</title>
     <link rel="stylesheet" href="/css/style.css" />
-    <link rel="icon" href="../img/favicon.png" />
-    <link
-      rel="preload"
-      href="/fonts/inter-latin-ext-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/inter-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/noto-sans-mono-latin-ext-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/noto-sans-mono-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="icon" href="/img/favicon.png" />
+    <link rel="preload" href="/fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/noto-sans-mono-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/noto-sans-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
 
   <body>
     <div class="preloader">
-      <img src="../img/logo.svg" alt="Načítání LBSE" class="preloader-img" />
+      <img src="/img/logoWhite.svg" alt="Načítání LBSE" class="preloader-img" />
     </div>
     <header id="header"></header>
     <div class="container">
       <div class="page-wrapper">
-        <div class="main">
+        <main class="main">
           <div class="hero-block">
             <h1>
               <span data-en="ARTICLE" data-cs="SPRÁVA">SPRÁVA</span>
-              <span class="highlight" data-en="MANAGEMENT" data-cs="ČLÁNKŮ"
-                >ČLÁNKŮ</span
-              >
+              <span class="highlight" data-en="MANAGEMENT" data-cs="ČLÁNKŮ">ČLÁNKŮ</span>
             </h1>
           </div>
 
           <div class="admin-panel">
             <form id="article-form" class="article-form">
               <div class="form-group">
-                <label data-en="Title (CS)" data-cs="Název (CS)"
-                  >Název (CS)</label
-                >
+                <label for="title_cs" data-en="Title (CS)" data-cs="Název (CS)">Název (CS)</label>
                 <input type="text" id="title_cs" required />
               </div>
               <div class="form-group">
-                <label data-en="Title (EN)" data-cs="Název (EN)"
-                  >Název (EN)</label
-                >
+                <label for="title_en" data-en="Title (EN)" data-cs="Název (EN)">Název (EN)</label>
                 <input type="text" id="title_en" required />
               </div>
               <div class="form-group">
-                <label
-                  data-en="Short description (CS)"
-                  data-cs="Krátký popis (CS)"
-                  >Krátký popis (CS)</label
-                >
+                <label for="perex_cs" data-en="Short description (CS)" data-cs="Krátký popis (CS)">Krátký popis (CS)</label>
                 <textarea id="perex_cs" rows="3" required></textarea>
               </div>
               <div class="form-group">
-                <label
-                  data-en="Short description (EN)"
-                  data-cs="Krátký popis (EN)"
-                  >Krátký popis (EN)</label
-                >
+                <label for="perex_en" data-en="Short description (EN)" data-cs="Krátký popis (EN)">Krátký popis (EN)</label>
                 <textarea id="perex_en" rows="3" required></textarea>
               </div>
               <div class="form-group">
-                <label data-en="Content (CS)" data-cs="Obsah (CS)"
-                  >Obsah (CS)</label
-                >
+                <label data-en="Content (CS)" data-cs="Obsah (CS)">Obsah (CS)</label>
                 <div id="blocks-cs"></div>
                 <div class="block-buttons">
-                  <div class="block-buttons">
-                    <button
-                      type="button"
-                      data-add-block
-                      data-lang="cs"
-                      data-type="text"
-                    >
-                      + Přidat text
-                    </button>
-                    <button
-                      type="button"
-                      data-add-block
-                      data-lang="cs"
-                      data-type="image"
-                    >
-                      + Přidat obrázek
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="cs"
+                    data-type="text"
+                    data-cs="+ Přidat text"
+                    data-en="+ Add text"
+                  >
+                    + Přidat text
+                  </button>
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="cs"
+                    data-type="image"
+                    data-cs="+ Přidat obrázek"
+                    data-en="+ Add image"
+                  >
+                    + Přidat obrázek
+                  </button>
                 </div>
               </div>
               <div class="form-group">
-                <label data-en="Content (EN)" data-cs="Obsah (EN)"
-                  >Obsah (EN)</label
-                >
+                <label data-en="Content (EN)" data-cs="Obsah (EN)">Obsah (EN)</label>
                 <div id="blocks-en"></div>
                 <div class="block-buttons">
-                  <div class="block-buttons">
-                    <button
-                      type="button"
-                      data-add-block
-                      data-lang="en"
-                      data-type="text"
-                    >
-                      + Přidat text
-                    </button>
-                    <button
-                      type="button"
-                      data-add-block
-                      data-lang="en"
-                      data-type="image"
-                    >
-                      + Přidat obrázek
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="en"
+                    data-type="text"
+                    data-cs="+ Přidat text"
+                    data-en="+ Add text"
+                  >
+                    + Přidat text
+                  </button>
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="en"
+                    data-type="image"
+                    data-cs="+ Přidat obrázek"
+                    data-en="+ Add image"
+                  >
+                    + Přidat obrázek
+                  </button>
                 </div>
               </div>
               <div class="drop-zone" id="main-drop-zone">
-                Přetáhni obrázek sem, nebo
-                <label for="file-input">vyber soubor</label>
+                <span data-cs="Přetáhni obrázek sem, nebo" data-en="Drag an image here, or">
+                  Přetáhni obrázek sem, nebo
+                </span>
+                <label for="file-input" data-cs="vyber soubor" data-en="choose a file">
+                  vyber soubor
+                </label>
                 <input type="file" id="file-input" accept="image/*" hidden />
               </div>
-              <img id="preview" hidden />
-              <button
-                type="submit"
-                class="admin-btn"
-                data-en="Add article"
-                data-cs="Přidat článek"
-              >
+              <img id="preview" alt="Náhled obrázku" hidden />
+              <button type="submit" class="admin-btn" data-en="Add article" data-cs="Přidat článek">
                 Přidat článek
               </button>
             </form>
@@ -156,13 +117,158 @@
             </h2>
             <div id="admin-article-list"></div>
           </div>
-        </div>
+
+          <div class="hero-block">
+            <h1>
+              <span data-en="CYCLING TEST DATA" data-cs="SPRÁVA DAT">SPRÁVA DAT</span>
+              <span class="highlight" data-en="MANAGEMENT" data-cs="Z CYKLICKÝCH ZKOUŠEK">Z CYKLICKÝCH ZKOUŠEK</span>
+            </h1>
+          </div>
+
+          <div class="admin-panel" id="battery-admin">
+            <h2 data-en="Cycling test data" data-cs="Data z cyklických zkoušek">
+              Data z cyklických zkoušek
+            </h2>
+
+          
+            <div class="form-group">
+              <label for="battery-select" data-en="1. Battery cell" data-cs="1. Bateriový článek">
+                1. Bateriový článek
+              </label>
+              <select id="battery-select"></select>
+            </div>
+            <details class="admin-details">
+              <summary data-en="+ New battery cell" data-cs="+ Nový bateriový článek">
+                + Nový bateriový článek
+              </summary>
+              <form id="battery-form" class="article-form">
+                <div class="form-group">
+                  <label for="battery-name" data-en="Cell name" data-cs="Označení článku">
+                    Označení článku
+                  </label>
+                  <input type="text" id="battery-name" placeholder="např. Samsung INR21700-50E" required />
+                </div>
+                <div class="form-group">
+                  <label for="battery-nominal" data-en="Nominal capacity (Ah)" data-cs="Nominální kapacita (Ah)">
+                    Nominální kapacita (Ah)
+                  </label>
+                  <input type="number" id="battery-nominal" step="0.01" min="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="battery-chemistry" data-en="Chemistry (optional)" data-cs="Chemie (nepovinné)">
+                    Chemie (nepovinné)
+                  </label>
+                  <input type="text" id="battery-chemistry" placeholder="např. NMC, LFP" />
+                </div>
+                <div class="form-group">
+                  <label for="battery-soh" data-en="End of life (SOH)" data-cs="Konec životnosti (SOH)">
+                    Konec životnosti (SOH)
+                  </label>
+                  <select id="battery-soh">
+                    <option value="80" data-cs="80 % (automotive)" data-en="80 % (automotive)">80 % (automotive)</option>
+                    <option value="70" data-cs="70 % (ostatní použití)" data-en="70 % (other applications)">70 % (ostatní použití)</option>
+                  </select>
+                </div>
+                <button type="submit" class="admin-btn" data-en="Save battery cell" data-cs="Uložit bateriový článek">
+                  Uložit bateriový článek
+                </button>
+              </form>
+            </details>
+
+           
+            <div class="form-group">
+              <label for="test-select" data-en="2. Test variant" data-cs="2. Varianta testu">
+                2. Varianta testu
+              </label>
+              <select id="test-select"></select>
+            </div>
+            <details class="admin-details">
+              <summary data-en="+ New test variant" data-cs="+ Nová varianta testu">
+                + Nová varianta testu
+              </summary>
+              <form id="test-form" class="article-form">
+                <div class="form-group">
+                  <label for="test-label" data-en="Variant label" data-cs="Štítek varianty">
+                    Štítek varianty
+                  </label>
+                  <input type="text" id="test-label" placeholder="např. 0.5C/1C 0-100% DoD" required />
+                </div>
+                <div class="form-group">
+                  <label for="test-sample" data-en="Sample ID (optional)" data-cs="Označení exempláře (nepovinné)">
+                    Označení exempláře (nepovinné)
+                  </label>
+                  <input type="text" id="test-sample" placeholder="např. vzorek A" />
+                </div>
+                <div class="form-group">
+                  <label for="test-dod-from" data-en="Depth of discharge from (%)" data-cs="Hloubka vybití (DoD) od (%)">
+                    Hloubka vybití (DoD) od (%)
+                  </label>
+                  <input type="number" id="test-dod-from" min="0" max="100" value="0" required />
+                </div>
+                <div class="form-group">
+                  <label for="test-dod-to" data-en="Depth of discharge to (%)" data-cs="Hloubka vybití (DoD) do (%)">
+                    Hloubka vybití (DoD) do (%)
+                  </label>
+                  <input type="number" id="test-dod-to" min="0" max="100" value="100" required />
+                </div>
+                <div class="form-group">
+                  <label for="test-temp" data-en="Test temperature, °C (optional)" data-cs="Teplota při zkoušce, °C (nepovinné)">
+                    Teplota při zkoušce, °C (nepovinné)
+                  </label>
+                  <input type="number" id="test-temp" step="1" />
+                </div>
+                <p
+                  class="admin-hint"
+                  data-cs="Proudy, napětí, cut-off a C-rate se po prvním nahrání souboru doplní samy z měření."
+                  data-en="Currents, voltages, cut-off values, and C-rate will be filled in automatically from the measurement after the first file upload."
+                >
+                  Proudy, napětí, cut-off a C-rate se po prvním nahrání souboru doplní samy z měření.
+                </p>
+                <button type="submit" class="admin-btn" data-en="Save variant" data-cs="Uložit variantu">
+                  Uložit variantu
+                </button>
+              </form>
+            </details>
+
+            
+            <div class="form-group">
+              <label for="data-file-input" data-en="3. Measurement files" data-cs="3. Soubory z měření">
+                3. Soubory z měření
+              </label>
+              <div class="drop-zone" id="data-drop-zone">
+                <span data-cs="Přetáhni sem soubory .xlsx z cykleru (i víc najednou), nebo" data-en="Drag .xlsx cycler files here (multiple at once), or">
+                  Přetáhni sem soubory .xlsx z cykleru (i víc najednou), nebo
+                </span>
+                <label for="data-file-input" data-cs="vyber soubory" data-en="choose files">
+                  vyber soubory
+                </label>
+                <input type="file" id="data-file-input" accept=".xlsx" multiple hidden />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="data-offset" data-en="Starting cycle (optional)" data-cs="Počáteční cyklus (nepovinné)">
+                Počáteční cyklus (nepovinné)
+              </label>
+              <input type="number" id="data-offset" min="0" step="1" placeholder="jen když ho nejde poznat z názvu souboru" />
+            </div>
+            <p id="upload-status" class="admin-hint"></p>
+            <ul id="upload-results"></ul>
+
+            <h2 data-en="Existing cells & test variants" data-cs="Existující články a varianty testů">
+              Existující články a varianty testů
+            </h2>
+            <div id="admin-battery-list"></div>
+          </div>
+        </main>
       </div>
     </div>
     <footer id="footer"></footer>
+    
+    <script src="/js/main.js" defer></script>
     <script src="/js/articles.js" defer></script>
     <script src="/js/header.js" defer></script>
     <script src="/js/admin.js" defer></script>
-    <script src="/js/main.js" defer></script>
+    <script src="/js/admin-battery.js" defer></script>
+    
   </body>
 </html>

@@ -5,12 +5,13 @@ function initHeader() {
   const button2 = document.getElementById("langButton2");
 
   let lang = localStorage.getItem("lang") || "cs";
-
-  const buttons = [button, button2];
+  const buttons = [button, button2].filter(Boolean);
 
   function updateLanguage() {
+    document.documentElement.lang = lang;
     document.querySelectorAll("[data-en]").forEach((el) => {
-      el.textContent = el.getAttribute(`data-${lang}`);
+      const text = el.getAttribute(`data-${lang}`);
+      if (text !== null) el.textContent = text;
     });
   }
 
@@ -18,30 +19,21 @@ function initHeader() {
 
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (lang === "cs") {
-        lang = "en";
-      } else {
-        lang = "cs";
-      }
-
+      lang = lang === "cs" ? "en" : "cs";
       localStorage.setItem("lang", lang);
       updateLanguage();
-      if (typeof renderList === "function") renderList();
       if (typeof renderArticle === "function") renderArticle();
+      if (typeof updateBatteryChart === "function") updateBatteryChart();
     });
   });
-  hamburger.addEventListener("click", () => {
-    
-    if (navMenu.style.display === "flex") {
-      navMenu.style.display = "none";
-    } else {
-      navMenu.style.display = "flex";
-    }
-  });
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 900) {
-      navMenu.style.display = "none";
-    }
-  });
+
+  if (hamburger && navMenu) {
+    hamburger.addEventListener("click", () => {
+      navMenu.style.display = navMenu.style.display === "flex" ? "none" : "flex";
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) navMenu.style.display = "none";
+    });
+  }
 }
 initHeader();

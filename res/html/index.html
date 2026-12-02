@@ -4,30 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Laboratoř bateriových systémů a emobility</title>
-    <meta name="description" content="Laboratoř při TUL: vývoj a testování bateriových systémů pro elektromobilitu. Výzkum, školení a konzultace. Kontaktujte nás.">
+    <meta name="description" content="Laboratoř při TUL: vývoj a testování bateriových systémů pro elektromobilitu. Výzkum, školení a konzultace. Kontaktujte nás." />
     <meta name="google-site-verification" content="fjzvOEatlTHVCRBv6WWQiYd_fpf0vx-C_LZ2yTIpuU8" />
+    <link rel="icon" href="/img/favicon.png" />
+    <link rel="preload" href="/fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/noto-sans-mono-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/noto-sans-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high" />
     <link rel="stylesheet" href="/css/style.css" />
-    <link rel="icon" href="../img/favicon.png" alt="Favicon" />
-    <link rel="preload" href="/fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/noto-sans-mono-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/noto-sans-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" as="image" href="/img/hero.webp" fetchpriority="high">
   </head>
-  <body>  
-  <div class="preloader">
+  <body>
+    <div class="preloader">
       <img
-        src="../img/logo.svg"
+        src="/img/logoWhite.svg"
         alt="Načítání LBSE"
-        class="preloader-img" 
+        class="preloader-img"
       />
     </div>
     <header id="header"></header>
-  
-   
-    <div class="container"> 
-      
-      <div class="bg-img" alt = "Obrázek pozadí"></div>
+
+    <div class="container">
+      <div class="bg-img" role="img" aria-label="Obrázek pozadí"></div>
       <div class="page-wrapper">
         <main class="main">
           <div class="index-hero-content">
@@ -47,7 +45,7 @@
                 >Aktuality</a
               >
               <a
-                href="#"
+                href="/battery"
                 class="index-hero-btn"
                 data-en="Batteries"
                 data-cs="Baterie"
@@ -56,22 +54,25 @@
               <a
                 href="/contacts"
                 class="index-hero-btn"
-                data-en="Contact" 
+                data-en="Contact"
                 data-cs="Kontakt"
                 >Kontakt</a
               >
             </div>
           </div>
           <div id="actualities">
-            <h1 data-en="NEWS" data-cs="Aktuality">Aktuality</h1>
+            <h1 data-en="NEWS" data-cs="AKTUALITY">AKTUALITY</h1>
             <div class="article-list"></div>
           </div>
         </main>
       </div>
     </div>
+
     <footer id="footer"></footer>
+    
+    <script src="/js/main.js" defer></script>
     <script src="/js/articles.js" defer></script>
     <script src="/js/header.js" defer></script>
-    <script src="/js/main.js" defer></script>
+    
   </body>
 </html>

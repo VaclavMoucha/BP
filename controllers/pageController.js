@@ -1,43 +1,37 @@
-const express = require("express");
-const router = express.Router();
 const fs = require("fs");
 const path = require("path");
+const mongoose = require("mongoose");
 const Article = require("../models/Article");
+
+const htmlDir = path.join(__dirname, "../res/html");
+
+
 function loadPartial(filePath) {
-  return fs.readFileSync(path.join(__dirname, "../res/html", filePath), "utf8");
+  return fs.readFileSync(path.join(htmlDir, filePath), "utf8");
 }
+
+
 function renderBlocks(blocks, fallbackContent) {
   if (blocks && blocks.length > 0) {
     return blocks
       .map((b) => {
-        if (b.type === "text")
-          return `<p class="article-block-text">${b.content}</p>`;
-        if (b.type === "image")
-          return `<img class="article-block-img" src="${b.content}" alt="" />`;
+        if (b.type === "text") return `<p class="article-block-text">${b.content}</p>`;
+        if (b.type === "image") return `<img class="article-block-img" src="${b.content}" alt="" />`;
         return "";
       })
       .join("");
   }
-  return fallbackContent
-    ? `<p class="article-block-text">${fallbackContent}</p>`
-    : "";
+  return fallbackContent ? `<p class="article-block-text">${fallbackContent}</p>` : "";
 }
+
+
 function renderPage(pageFile) {
   const header = loadPartial("header.html");
   const footer = loadPartial("footer.html");
 
-  let html = fs.readFileSync(
-    path.join(__dirname, "../res/html", pageFile),
-    "utf8",
-  );
-  html = html.replace(
-    '<header id="header"></header>',
-    `<header id="header">${header}</header>`,
-  );
-  html = html.replace(
-    '<footer id="footer"></footer>',
-    `<footer id="footer">${footer}</footer>`,
-  );
+  let html = fs.readFileSync(path.join(htmlDir, pageFile), "utf8");
+  html = html.replace('<header id="header"></header>', `<header id="header">${header}</header>`);
+  html = html.replace('<footer id="footer"></footer>', `<footer id="footer">${footer}</footer>`);
 
   return html;
 }
@@ -46,7 +40,8 @@ function formatDate(date) {
   return new Date(date).toLocaleDateString("cs-CZ");
 }
 
-router.get("/", async (req, res) => {
+
+async function renderHome(req, res) {
   try {
     const articles = await Article.find().sort({ date: -1 });
     const articleListHTML =
@@ -62,53 +57,44 @@ router.get("/", async (req, res) => {
               <p data-cs="${a.perex_cs}" data-en="${a.perex_en}">${a.perex_cs}</p>
             </div>
           </a>
-        `,
+        `
             )
             .join("")
-        : "<p>Žádné články zatím nejsou.</p>";
+        : `<p data-cs="Žádné články zatím nejsou." data-en="No articles yet.">Žádné články zatím nejsou.</p>`;
 
     let html = renderPage("index.html");
     html = html.replace(
       /<div class="article-list">[\s\S]*?<\/div>/,
-      `<div class="article-list">${articleListHTML}</div>`,
+      `<div class="article-list">${articleListHTML}</div>`
     );
     res.send(html);
   } catch (err) {
     res.status(500).send("Chyba serveru");
   }
-});
-router.get("/about", (req, res) => {
-  res.send(renderPage("about.html"));
-});
+}
 
-router.get("/contacts", (req, res) => {
-  res.send(renderPage("contacts.html"));
-});
 
-router.get("/partners", (req, res) => {
-  res.send(renderPage("partners.html"));
-});
+const staticPage = (pageFile) => (req, res) => {
+  res.send(renderPage(pageFile));
+};
 
-router.get("/login", (req, res) => {
-  res.send(renderPage("login.html"));
-});
-router.get("/propose-project", (req, res) => {
-  res.send(renderPage("propose-project.html"));
-});
-router.get("/training", (req, res) => {
-  res.send(renderPage("training.html"));
-});
 
-router.get("/admin", (req, res) => {
+function renderAdmin(req, res) {
   if (!req.session.admin) return res.redirect("/login");
   res.send(renderPage("admin.html"));
-});
-router.get("/article/:id", async (req, res) => {
+}
+
+
+async function renderArticleDetail(req, res) {
   try {
-     
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).send(renderPage("404.html"));
+    }
+
     const article = await Article.findById(req.params.id);
-    
-    if (!article) return res.status(404).send("Článek nenalezen");
+    if (!article) {
+      return res.status(404).send(renderPage("404.html"));
+    }
 
     const detailHTML = `
       <h1 data-cs="${article.title_cs}" data-en="${article.title_en}">${article.title_cs}</h1>
@@ -122,21 +108,32 @@ router.get("/article/:id", async (req, res) => {
     let html = renderPage("article.html");
     html = html.replace(
       /<div class="article-detail">[\s\S]*?<\/div>/,
-      `<div class="article-detail">${detailHTML}</div>`,
+      `<div class="article-detail">${detailHTML}</div>`
     );
     res.send(html);
   } catch (err) {
     res.status(500).send("Chyba serveru");
   }
-});
-router.get("/robots.txt", (req, res) => {
-  res.sendFile(path.join(__dirname, "../robots.txt"));
-});
+}
 
-router.get("/sitemap.xml", (req, res) => {
+function sendRobots(req, res) {
+  res.sendFile(path.join(__dirname, "../robots.txt"));
+}
+
+function sendSitemap(req, res) {
   res.sendFile(path.join(__dirname, "../sitemap.xml"));
-});
-router.use((req, res) => {
+}
+
+function renderNotFound(req, res) {
   res.status(404).send(renderPage("404.html"));
-});
-module.exports = router;
+}
+
+module.exports = {
+  renderHome,
+  staticPage,
+  renderAdmin,
+  renderArticleDetail,
+  sendRobots,
+  sendSitemap,
+  renderNotFound,
+};

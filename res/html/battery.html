@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="cs" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bateriové články | Laboratoř bateriových systémů a emobility</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="icon" href="../img/favicon.png" />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-ext-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/noto-sans-mono-latin-ext-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/noto-sans-mono-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+
+  <body>
+    <div class="preloader">
+      <img src="../img/logo.svg" alt="Načítání LBSE" class="preloader-img" />
+    </div>
+    <header id="header"></header>
+    <div class="container">
+      <div class="page-wrapper">
+        <div class="main">
+          <div class="hero-block">
+            <h1>
+              <span data-en="CYCLING" data-cs="CYKLICKÉ">CYKLICKÉ</span>
+              <span class="highlight" data-en="TESTS" data-cs="ZKOUŠKY"
+                >ZKOUŠKY</span
+              >
+            </h1>
+          </div>
+
+          <div class="battery-layout">
+            <aside
+              class="battery-list"
+              id="battery-list"
+              aria-label="Seznam bateriových článků"
+            ></aside>
+
+            <section class="battery-chart-area">
+              <div class="chart-toolbar">
+                <label>
+                  <input type="checkbox" id="opt-criteria" checked />
+                  <span
+                    data-en="Show end-of-life criteria"
+                    data-cs="Zobrazit kritéria konce životnosti"
+                    >Zobrazit kritéria konce životnosti</span
+                  >
+                </label>
+                <label>
+                  <input type="checkbox" id="opt-zero" />
+                  <span data-en="Axes start at zero" data-cs="Osy od nuly"
+                    >Osy od nuly</span
+                  >
+                </label>
+              </div>
+
+              <p
+                id="chart-placeholder"
+                class="chart-message"
+                data-en="Select a battery cell and a test variant on the left."
+                data-cs="Vyber vlevo bateriový článek a variantu testu."
+              >
+                Vyber vlevo bateriový článek a variantu testu.
+              </p>
+              <p id="chart-message" class="chart-message" hidden></p>
+
+              <div class="chart-wrap" id="chart-wrap" hidden>
+                <canvas id="battery-chart"></canvas>
+              </div>
+              <p id="dcir-note" class="chart-note" hidden></p>
+              <div id="test-conditions"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer id="footer"></footer>
+    
+    <script src="/js/main.js" defer></script>
+    <script src="/js/header.js" defer></script>
+    <script src="/js/chart.umd.js" defer></script>
+    <script src="/js/battery.js" defer></script>
+    
+  </body>
+</html>
