@@ -2,6 +2,7 @@ let blocks_en = [];
 let blocks_cs = [];
 let uploadedImgUrl = "";
 let editingId = null;
+
 const dropzone = document.getElementById("main-drop-zone");
 const fileInput = document.getElementById("file-input");
 const preview = document.getElementById("preview");
@@ -11,6 +12,7 @@ document.querySelectorAll("[data-add-block]").forEach((btn) => {
     addBlock(btn.dataset.lang, btn.dataset.type);
   });
 });
+
 async function uploadFile(file) {
   const formData = new FormData();
   formData.append("img", file);
@@ -26,10 +28,11 @@ async function uploadFile(file) {
     return "";
   }
 }
+
 async function handleFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
   const reader = new FileReader();
-  reader.onload = async (e) => {
+  reader.onload = (e) => {
     preview.src = e.target.result;
     preview.hidden = false;
   };
@@ -42,13 +45,20 @@ async function handleFile(file) {
 fileInput.addEventListener("change", (e) => {
   handleFile(e.target.files[0]);
 });
+
+dropzone.addEventListener("click", (e) => {
+  if (e.target.tagName !== "LABEL") fileInput.click();
+});
+
 dropzone.addEventListener("dragover", (e) => {
   e.preventDefault();
   dropzone.classList.add("dragover");
 });
+
 dropzone.addEventListener("dragleave", () => {
   dropzone.classList.remove("dragover");
 });
+
 dropzone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropzone.classList.remove("dragover");
@@ -67,94 +77,122 @@ function updateBlock(lang, id, value) {
   const block = blocks.find((b) => b.id === id);
   if (block) block.content = value;
 }
+
 function removeBlock(lang, id) {
   if (lang === "cs") blocks_cs = blocks_cs.filter((b) => b.id !== id);
   else blocks_en = blocks_en.filter((b) => b.id !== id);
   renderBlocks(lang);
 }
+
 function renderBlocks(lang) {
   const blocks = lang === "cs" ? blocks_cs : blocks_en;
   const container = document.getElementById(`blocks-${lang}`);
   if (!container) return;
+
+  const isEn = localStorage.getItem("lang") === "en";
+
   container.innerHTML = blocks
     .map(
       (block) => `
     <div class="block-item" data-id="${block.id}">
       <div class="block-header">
-        <span>${block.type === "text" ? "Text" : "Obrázek"}</span>
-        <button type="button" onclick="removeBlock('${lang}', ${block.id})">x</button>
+        <span data-cs="${block.type === "text" ? "Text" : "Obrázek"}" data-en="${block.type === "text" ? "Text" : "Image"}">
+          ${block.type === "text" ? "Text" : isEn ? "Image" : "Obrázek"}
+        </span>
+        <button type="button" data-remove-block="${block.id}">x</button>
       </div>
       ${
         block.type === "text"
-          ? `<textarea class = "admin-text-area" onchange="updateBlock('${lang}', ${block.id}, this.value)" placeholder="Text odstavce...">${block.content}</textarea>`
+          ? `<textarea class="admin-text-area" data-text-block="${block.id}" placeholder="${isEn ? "Paragraph text..." : "Text odstavce..."}">${escapeHtml(block.content)}</textarea>`
           : `<div id="drop-block-${block.id}" class="drop-zone">
-     Přetáhni obrázek sem, nebo
-     <label for="file-block-${block.id}">vyber soubor</label>
-     <input type="file" id="file-block-${block.id}" accept="image/*" hidden />
-   </div>
-   ${block.content ? `<img src="${block.content}" style="max-height:100px;margin-top:0.5rem;border-radius:6px;" />` : ""}
-  `
+              <span data-cs="Přetáhni obrázek sem, nebo" data-en="Drag an image here, or">${isEn ? "Drag an image here, or" : "Přetáhni obrázek sem, nebo"}</span>
+              <label for="file-block-${block.id}" data-cs="vyber soubor" data-en="choose a file">${isEn ? "choose a file" : "vyber soubor"}</label>
+              <input type="file" id="file-block-${block.id}" accept="image/*" hidden />
+            </div>
+            ${block.content ? `<img src="${escapeHtml(block.content)}" style="max-height:100px;margin-top:0.5rem;border-radius:6px;" />` : ""}`
       }
     </div>
   `,
     )
     .join("");
+
+  container.querySelectorAll("[data-remove-block]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      removeBlock(lang, Number(btn.dataset.removeBlock));
+    });
+  });
+
+  container.querySelectorAll("[data-text-block]").forEach((textarea) => {
+    textarea.addEventListener("input", () => {
+      updateBlock(lang, Number(textarea.dataset.textBlock), textarea.value);
+    });
+  });
+
   blocks
     .filter((block) => block.type === "image")
     .forEach((block) => {
       const input = document.getElementById(`file-block-${block.id}`);
-      const dropzone = document.getElementById(`drop-block-${block.id}`);
-      if (!input || !dropzone) return;
+      const blockDropzone = document.getElementById(`drop-block-${block.id}`);
+      if (!input || !blockDropzone) return;
 
       input.addEventListener("change", () =>
         handleBlockFile(lang, block.id, input.files[0]),
       );
-      dropzone.addEventListener("click", (e) => {
+      blockDropzone.addEventListener("click", (e) => {
         if (e.target.tagName !== "LABEL") input.click();
       });
-      dropzone.addEventListener("dragover", (e) => {
+      blockDropzone.addEventListener("dragover", (e) => {
         e.preventDefault();
-        dropzone.classList.add("dragover");
+        blockDropzone.classList.add("dragover");
       });
-      dropzone.addEventListener("dragleave", () =>
-        dropzone.classList.remove("dragover"),
+      blockDropzone.addEventListener("dragleave", () =>
+        blockDropzone.classList.remove("dragover"),
       );
-      dropzone.addEventListener("drop", (e) => {
+      blockDropzone.addEventListener("drop", (e) => {
         e.preventDefault();
-        dropzone.classList.remove("dragover");
+        blockDropzone.classList.remove("dragover");
         handleBlockFile(lang, block.id, e.dataTransfer.files[0]);
       });
     });
+
+  if (typeof updateLanguage === "function") updateLanguage();
 }
+
 async function handleBlockFile(lang, blockId, file) {
   if (!file || !file.type.startsWith("image/")) return;
   const url = await uploadFile(file);
   updateBlock(lang, blockId, url);
   renderBlocks(lang);
 }
+
 async function loadAdminArticles() {
   try {
     const res = await fetch("/api/articles");
     const articles = await res.json();
     const list = document.getElementById("admin-article-list");
+    const isEn = localStorage.getItem("lang") === "en";
+
     list.innerHTML = articles
       .map(
         (article) => `
     <div class="admin-article-item">
-      <span data-cs="${article.title_cs}" data-en="${article.title_en}">${article.title_cs}</span>
+      <span data-cs="${escapeHtml(article.title_cs)}" data-en="${escapeHtml(article.title_en)}">${escapeHtml(isEn ? article.title_en : article.title_cs)}</span>
       <span class="article-date">${formatDate(article.date)}</span>
-     <div class="admin-article-btns">
-  <button class="admin-action-btn" data-action="edit" data-id="${article._id}" data-cs="Upravit" data-en="Edit">Upravit</button>
-  <button class="admin-action-btn" data-action="delete" data-id="${article._id}" data-cs="Smazat" data-en="Delete">Smazat</button>
-</div>
+      <div class="admin-article-btns">
+        <button class="admin-action-btn" data-action="edit" data-id="${escapeHtml(article._id)}" data-cs="Upravit" data-en="Edit">${isEn ? "Edit" : "Upravit"}</button>
+        <button class="admin-action-btn" data-action="delete" data-id="${escapeHtml(article._id)}" data-cs="Smazat" data-en="Delete">${isEn ? "Delete" : "Smazat"}</button>
+      </div>
     </div>
   `,
       )
       .join("");
+
+    if (typeof updateLanguage === "function") updateLanguage();
   } catch (err) {
     console.error("Chyba při načítání článků", err);
   }
 }
+
 async function editArticle(id) {
   try {
     const res = await fetch(`/api/articles/${id}`);
@@ -183,12 +221,13 @@ async function editArticle(id) {
     }
 
     editingId = id;
+    const isEn = localStorage.getItem("lang") === "en";
     const submitBtn = document.querySelector(
       '#article-form button[type="submit"]',
     );
-    submitBtn.textContent = "Uložit změny";
     submitBtn.dataset.cs = "Uložit změny";
     submitBtn.dataset.en = "Save changes";
+    submitBtn.textContent = isEn ? "Save changes" : "Uložit změny";
 
     document
       .getElementById("article-form")
@@ -197,6 +236,7 @@ async function editArticle(id) {
     console.error("Chyba při načítání článku pro editaci", err);
   }
 }
+
 function cancelEdit() {
   editingId = null;
   uploadedImgUrl = "";
@@ -207,20 +247,26 @@ function cancelEdit() {
   document.getElementById("article-form").reset();
   preview.hidden = true;
 
+  const isEn = localStorage.getItem("lang") === "en";
   const submitBtn = document.querySelector(
     '#article-form button[type="submit"]',
   );
-  submitBtn.textContent = "Přidat článek";
   submitBtn.dataset.cs = "Přidat článek";
   submitBtn.dataset.en = "Add article";
+  submitBtn.textContent = isEn ? "Add article" : "Přidat článek";
 
   const cancelBtn = document.getElementById("cancel-edit-btn");
   if (cancelBtn) cancelBtn.hidden = true;
 }
 
 async function deleteArticle(id) {
+  const isEn = localStorage.getItem("lang") === "en";
   try {
-    if (!confirm("Opravdu chcete tento článek smazat?")) return;
+    const confirmMsg = isEn
+      ? "Are you sure you want to delete this article?"
+      : "Opravdu chcete tento článek smazat?";
+    if (!confirm(confirmMsg)) return;
+
     await fetch(`/api/articles/${id}`, { method: "DELETE" });
     if (editingId === id) {
       cancelEdit();
@@ -228,7 +274,11 @@ async function deleteArticle(id) {
     loadAdminArticles();
   } catch (err) {
     console.error("Chyba při mazání článku", err);
-    alert("Nepodařilo se smazat článek. Zkuste to znovu.");
+    alert(
+      isEn
+        ? "Failed to delete the article. Please try again."
+        : "Nepodařilo se smazat článek. Zkuste to znovu.",
+    );
   }
 }
 

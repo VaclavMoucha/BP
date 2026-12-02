@@ -60,7 +60,7 @@ async function renderHome(req, res) {
         `
             )
             .join("")
-        : "<p>Žádné články zatím nejsou.</p>";
+        : `<p data-cs="Žádné články zatím nejsou." data-en="No articles yet.">Žádné články zatím nejsou.</p>`;
 
     let html = renderPage("index.html");
     html = html.replace(

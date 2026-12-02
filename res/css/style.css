@@ -732,6 +732,13 @@ a {
   font-size: 0.85rem;
 }
 
+.drop-zone label {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .drop-zone {
   border: 2px dashed #aaa;
   border-radius: 8px;

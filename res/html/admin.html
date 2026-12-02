@@ -50,10 +50,24 @@
                 <label data-en="Content (CS)" data-cs="Obsah (CS)">Obsah (CS)</label>
                 <div id="blocks-cs"></div>
                 <div class="block-buttons">
-                  <button type="button" data-add-block data-lang="cs" data-type="text">
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="cs"
+                    data-type="text"
+                    data-cs="+ Přidat text"
+                    data-en="+ Add text"
+                  >
                     + Přidat text
                   </button>
-                  <button type="button" data-add-block data-lang="cs" data-type="image">
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="cs"
+                    data-type="image"
+                    data-cs="+ Přidat obrázek"
+                    data-en="+ Add image"
+                  >
                     + Přidat obrázek
                   </button>
                 </div>
@@ -62,17 +76,35 @@
                 <label data-en="Content (EN)" data-cs="Obsah (EN)">Obsah (EN)</label>
                 <div id="blocks-en"></div>
                 <div class="block-buttons">
-                  <button type="button" data-add-block data-lang="en" data-type="text">
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="en"
+                    data-type="text"
+                    data-cs="+ Přidat text"
+                    data-en="+ Add text"
+                  >
                     + Přidat text
                   </button>
-                  <button type="button" data-add-block data-lang="en" data-type="image">
+                  <button
+                    type="button"
+                    data-add-block
+                    data-lang="en"
+                    data-type="image"
+                    data-cs="+ Přidat obrázek"
+                    data-en="+ Add image"
+                  >
                     + Přidat obrázek
                   </button>
                 </div>
               </div>
               <div class="drop-zone" id="main-drop-zone">
-                Přetáhni obrázek sem, nebo
-                <label for="file-input">vyber soubor</label>
+                <span data-cs="Přetáhni obrázek sem, nebo" data-en="Drag an image here, or">
+                  Přetáhni obrázek sem, nebo
+                </span>
+                <label for="file-input" data-cs="vyber soubor" data-en="choose a file">
+                  vyber soubor
+                </label>
                 <input type="file" id="file-input" accept="image/*" hidden />
               </div>
               <img id="preview" alt="Náhled obrázku" hidden />
@@ -98,7 +130,7 @@
               Data z cyklických zkoušek
             </h2>
 
-            <!-- 1) Bateriový článek -->
+          
             <div class="form-group">
               <label for="battery-select" data-en="1. Battery cell" data-cs="1. Bateriový článek">
                 1. Bateriový článek
@@ -133,8 +165,8 @@
                     Konec životnosti (SOH)
                   </label>
                   <select id="battery-soh">
-                    <option value="80">80 % (automotive)</option>
-                    <option value="70">70 % (ostatní použití)</option>
+                    <option value="80" data-cs="80 % (automotive)" data-en="80 % (automotive)">80 % (automotive)</option>
+                    <option value="70" data-cs="70 % (ostatní použití)" data-en="70 % (other applications)">70 % (ostatní použití)</option>
                   </select>
                 </div>
                 <button type="submit" class="admin-btn" data-en="Save battery cell" data-cs="Uložit bateriový článek">
@@ -143,7 +175,7 @@
               </form>
             </details>
 
-            <!-- 2) Varianta testu -->
+           
             <div class="form-group">
               <label for="test-select" data-en="2. Test variant" data-cs="2. Varianta testu">
                 2. Varianta testu
@@ -185,7 +217,11 @@
                   </label>
                   <input type="number" id="test-temp" step="1" />
                 </div>
-                <p class="admin-hint">
+                <p
+                  class="admin-hint"
+                  data-cs="Proudy, napětí, cut-off a C-rate se po prvním nahrání souboru doplní samy z měření."
+                  data-en="Currents, voltages, cut-off values, and C-rate will be filled in automatically from the measurement after the first file upload."
+                >
                   Proudy, napětí, cut-off a C-rate se po prvním nahrání souboru doplní samy z měření.
                 </p>
                 <button type="submit" class="admin-btn" data-en="Save variant" data-cs="Uložit variantu">
@@ -194,14 +230,18 @@
               </form>
             </details>
 
-            <!-- 3) Soubory z měření -->
+            
             <div class="form-group">
               <label for="data-file-input" data-en="3. Measurement files" data-cs="3. Soubory z měření">
                 3. Soubory z měření
               </label>
               <div class="drop-zone" id="data-drop-zone">
-                Přetáhni sem soubory .xlsx z cykleru (i víc najednou), nebo
-                <label for="data-file-input">vyber soubory</label>
+                <span data-cs="Přetáhni sem soubory .xlsx z cykleru (i víc najednou), nebo" data-en="Drag .xlsx cycler files here (multiple at once), or">
+                  Přetáhni sem soubory .xlsx z cykleru (i víc najednou), nebo
+                </span>
+                <label for="data-file-input" data-cs="vyber soubory" data-en="choose files">
+                  vyber soubory
+                </label>
                 <input type="file" id="data-file-input" accept=".xlsx" multiple hidden />
               </div>
             </div>
@@ -223,10 +263,12 @@
       </div>
     </div>
     <footer id="footer"></footer>
+    
+    <script src="/js/main.js" defer></script>
     <script src="/js/articles.js" defer></script>
     <script src="/js/header.js" defer></script>
     <script src="/js/admin.js" defer></script>
-    <script src="/js/main.js" defer></script>
     <script src="/js/admin-battery.js" defer></script>
+    
   </body>
 </html>

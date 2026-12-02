@@ -14,7 +14,7 @@ const BATTERY_TEXT = {
     cycle: "cyklus",
     limitSoh: (name, pct, ah) => `${name}: SOH ${pct} % (${ah} Ah)`,
     limitDcir: (name, v) => `${name}: 2× počáteční DCIR (${v} mΩ)`,
-    dcirNote: "DCIR se měří jen jednou za blok cyklů, vždy při uvedeném SOC (zobrazí se po najetí na bod).",
+    dcirNote: "DCIR se měří jednou za blok cyklů při ~50 % SOC, proto má méně bodů než kapacita.",
     th: ["Varianta", "Nabíjení", "Vybíjení", "Napětí", "Cut-off proud", "DoD", "Teplota"],
   },
   en: {
@@ -29,12 +29,18 @@ const BATTERY_TEXT = {
     cycle: "cycle",
     limitSoh: (name, pct, ah) => `${name}: SOH ${pct} % (${ah} Ah)`,
     limitDcir: (name, v) => `${name}: 2× initial DCIR (${v} mΩ)`,
-    dcirNote: "DCIR is measured once per block of cycles, always at the stated SOC (shown when hovering a point).",
+    dcirNote: "DCIR is measured once per block of cycles at ~50% SOC, so it has fewer points than capacity.",
     th: ["Variant", "Charge", "Discharge", "Voltage", "Cut-off current", "DoD", "Temperature"],
   },
 };
 
-const getLang = () => ((document.documentElement.lang || "cs").toLowerCase().startsWith("en") ? "en" : "cs");
+const getLang = () =>
+  ((localStorage.getItem("lang") || document.documentElement.lang || "cs")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "cs");
+
 const tr = (key, ...args) => {
   const v = BATTERY_TEXT[getLang()][key];
   return typeof v === "function" ? v(...args) : v;
@@ -71,8 +77,6 @@ if (listEl && canvas) {
     messageEl.hidden = !text;
   }
 
-  /* ---------- seznam vlevo ---------- */
-
   function setColor(id, on) {
     if (on) {
       const used = new Set(colors.values());
@@ -89,6 +93,8 @@ if (listEl && canvas) {
     if (batteries.length === 0) {
       const p = document.createElement("p");
       p.className = "chart-message";
+      p.dataset.cs = BATTERY_TEXT.cs.noBatteries;
+      p.dataset.en = BATTERY_TEXT.en.noBatteries;
       p.textContent = tr("noBatteries");
       listEl.appendChild(p);
       return;
@@ -116,6 +122,8 @@ if (listEl && canvas) {
       if (!b.tests || b.tests.length === 0) {
         const p = document.createElement("p");
         p.className = "chart-message";
+        p.dataset.cs = BATTERY_TEXT.cs.noTests;
+        p.dataset.en = BATTERY_TEXT.en.noTests;
         p.textContent = tr("noTests");
         testsEl.appendChild(p);
       }
@@ -158,8 +166,6 @@ if (listEl && canvas) {
       listEl.appendChild(item);
     }
   }
-
-  /* ---------- graf ---------- */
 
   const byX = (a, b) => a.x - b.x;
 
@@ -319,7 +325,6 @@ if (listEl && canvas) {
     });
   }
 
-
   const val = (v, unit = "") => (v == null ? "—" : `${v}${unit}`);
   const rate = (a, nominalAh) =>
     a == null ? "—" : `${a} A${nominalAh ? ` (${+(a / nominalAh).toFixed(2)} C)` : ""}`;
@@ -408,5 +413,8 @@ if (listEl && canvas) {
 
   criteriaChk.addEventListener("change", updateChart);
   zeroChk.addEventListener("change", updateChart);
+  window.updateBatteryChart = () => {
+    if (selected.size > 0) updateChart();
+  };
   initBatteryPage();
 }
