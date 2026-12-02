@@ -1,80 +1,70 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 const { Schema } = mongoose;
 
-const batterySchema = new Schema({
-  name: { type: String, required: true, unique: true, trim: true },
-  createdAt: { type: Date, default: Date.now },
+
+const batterySchema = new Schema(
+  {
+    name: { type: String, required: true, unique: true, trim: true },
+    nominalAh: { type: Number, required: true },
+    chemistry: String,
+    sohLimitPercent: { type: Number, default: 80 }, 
+  },
+  { timestamps: true }
+);
+
+
+const testSchema = new Schema(
+  {
+    battery: { type: Schema.Types.ObjectId, ref: "Battery", required: true, index: true },
+    sampleId: String, 
+    label: { type: String, required: true },
+
+    conditions: {
+      chargeA: Number,
+      dischargeA: Number,
+      chargeC: Number,
+      dischargeC: Number,
+      vMin: Number,
+      vMax: Number,
+      cutoffA: Number,
+      dodFrom: Number, 
+      dodTo: Number, 
+      temperatureC: Number,
+    },
+    capacity: [{ _id: false, cycle: Number, dischargeAh: Number, dischargeWh: Number }],
+    dcir: [{ _id: false, cycle: Number, mOhm: Number, soc: Number }], 
+    
+    sourceFiles: [
+      {
+        _id: false,
+        name: String,
+        kind: { type: String, enum: ["cycle", "dcir"] },
+        cycleOffset: Number,
+        uploadedAt: { type: Date, default: Date.now },
+      },
+    ],
+  },
+  { timestamps: true }
+);
+const rawCycleSchema = new Schema({
+  test: { type: Schema.Types.ObjectId, ref: "Test", index: true },
+  kind: { type: String, enum: ["cycle", "dcir"], required: true },
+  cycle: Number, 
+  data: Schema.Types.Mixed, 
 });
+rawCycleSchema.index({ test: 1, kind: 1, cycle: 1 });
 
-const cycleSchema = new Schema({
-  index: Number,
-  chgCapAh: Number,
-  dchgCapAh: Number,
-  efficiency: Number,
-  chgEnergyWh: Number,
-  dchgEnergyWh: Number,
-  chgTimeSec: Number,
-  dchgTimeSec: Number,
-  tempMaxChg: Number,
-  tempMinChg: Number,
-  tempMaxDchg: Number,
-  tempMinDchg: Number,
-}, { _id: false });
-
-const stepSchema = new Schema({
-  cycleIndex: Number,
-  stepIndex: Number,
-  stepNumber: Number,
-  type: { type: String, enum: ['CCCV Chg', 'CC DChg', 'Rest'] },
-  durationSec: Number,
-  onesetDate: Date,
-  endDate: Date,
-  capacityAh: Number,
-  energyWh: Number,
-  onesetVoltage: Number,
-  endVoltage: Number,
-  endCurrent: Number,
-  dcirMOhm: Number,
-  T1AuxTmax: Number,
-  T1AuxTmin: Number,
-}, { _id: false });
-
-const testSchema = new Schema({
-  battery: { type: Schema.Types.ObjectId, ref: 'Battery', required: true, index: true },
-  type: { type: String, enum: ['capacity_dcir', 'cycle_life'], required: true },
-  startedAt: Date,
-  endedAt: Date,
-  voltageLimits: { upper: Number, lower: Number },
-  recordIntervalSec: { type: Number, enum: [1, 10] },
-  sourceFileName: String,
-  uploadedAt: { type: Date, default: Date.now },
-  cycles: [cycleSchema],
-  steps: [stepSchema],
+const rawStepSchema = new Schema({
+  test: { type: Schema.Types.ObjectId, ref: "Test", index: true },
+  kind: { type: String, enum: ["cycle", "dcir"], required: true },
+  cycle: Number,
+  data: Schema.Types.Mixed, 
 });
-
-
-const recordSchema = new Schema({
-  test: { type: Schema.Types.ObjectId, ref: 'Test', required: true },
-  cycleIndex: Number,
-  stepNumber: Number,
-  stepType: { type: String, enum: ['CCCV Chg', 'CC DChg', 'Rest'] },
-
-  dataPoint: [Number],
-  timeSec: [Number],
-  totalTimeSec: [Number],
-  current: [Number],
-  voltage: [Number],
-  capacityAh: [Number],
-  energyWh: [Number],
-  date: [Date],
-  power: [Number],
-  T1: [Number],
-  Aux: [Number],
-});
-recordSchema.index({ test: 1, cycleIndex: 1, stepNumber: 1 });
+rawStepSchema.index({ test: 1, kind: 1, cycle: 1 });
 
 module.exports = {
-  Battery: mongoose.model('Battery', batterySchema),
-  Test: mongoose.model('Test', testSchema),
-  Record: mongoose.model('Record', recordSchema),
+  Battery: mongoose.model("Battery", batterySchema),
+  Test: mongoose.model("Test", testSchema),
+  RawCycle: mongoose.model("RawCycle", rawCycleSchema),
+  RawStep: mongoose.model("RawStep", rawStepSchema),
 };

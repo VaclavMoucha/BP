@@ -7,11 +7,13 @@
  * @requires express-session
  * @requires connect-mongo
  * @requires mongoose
+ * @requires compression
  * @requires ./sessionName
- * @requires ./routes/articles
- * @requires ./routes/auth
- * @requires ./routes/images
- * @requires ./routes/pages
+ * @requires ./routes/articleRoutes
+ * @requires ./routes/authRoutes
+ * @requires ./routes/imageRoutes
+ * @requires ./routes/batteryTestRoutes
+ * @requires ./routes/pagesRoutes
  *
  * pagesRouter musí být přidán na konec, aby se zabránilo konfliktům s ostatními routami.
  */
@@ -21,15 +23,16 @@ const helmet = require("helmet");
 const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 const mongoose = require("mongoose");
+const compression = require("compression");
 const sessionName = require("./sessionName");
-const articlesRouter = require("./routes/articles");
-const authRouter = require("./routes/auth");
-const imagesRouter = require("./routes/images");
-const pagesRouter = require("./routes/pages");
-const compression = require('compression');
+const articlesRouter = require("./routes/articleRoutes");
+const authRouter = require("./routes/authRoutes");
+const imagesRouter = require("./routes/imageRoutes");
+const batteryRoutes = require("./routes/batteryTestRoutes");
+const pagesRouter = require("./routes/pagesRoutes");
+
 const isDev = process.env.NODE_ENV !== "production";
 const app = express();
-
 
 app.set("trust proxy", 1);
 
@@ -79,7 +82,6 @@ app.use(
   }),
 );
 
-
 function checkOrigin(req, res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
   const origin = req.get("origin");
@@ -93,6 +95,7 @@ function checkOrigin(req, res, next) {
 
 app.use(checkOrigin);
 
+app.use("/api/battery-tests", batteryRoutes);
 app.use("/api/articles", articlesRouter);
 app.use("/api", authRouter);
 app.use("/api/images", imagesRouter);
