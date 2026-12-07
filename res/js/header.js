@@ -22,14 +22,22 @@ function initHeader() {
       lang = lang === "cs" ? "en" : "cs";
       localStorage.setItem("lang", lang);
       updateLanguage();
+      if (typeof renderList === "function") renderList(true);
       if (typeof renderArticle === "function") renderArticle();
       if (typeof updateBatteryChart === "function") updateBatteryChart();
     });
   });
 
   if (hamburger && navMenu) {
-    hamburger.addEventListener("click", () => {
+    const toggleMenu = () => {
       navMenu.style.display = navMenu.style.display === "flex" ? "none" : "flex";
+    };
+    hamburger.addEventListener("click", toggleMenu);
+    hamburger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleMenu();
+      }
     });
     window.addEventListener("resize", () => {
       if (window.innerWidth > 900) navMenu.style.display = "none";
