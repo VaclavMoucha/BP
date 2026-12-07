@@ -1,9 +1,24 @@
 document.documentElement.classList.remove("no-js");
 document.documentElement.classList.add("js");
-window.addEventListener("load", () => {
+
+function hidePreloader() {
   const preloader = document.querySelector(".preloader");
-  preloader.classList.add("hidden");
-});
+  if (preloader) preloader.classList.add("hidden");
+}
+
+if (document.readyState === "complete") {
+  hidePreloader();
+} else {
+  const preloaderTimeout = setTimeout(hidePreloader, 1000);
+  window.addEventListener(
+    "load",
+    () => {
+      clearTimeout(preloaderTimeout);
+      hidePreloader();
+    },
+    { once: true },
+  );
+}
 function escapeHtml(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
