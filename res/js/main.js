@@ -1,6 +1,12 @@
 document.documentElement.classList.remove("no-js");
 document.documentElement.classList.add("js");
+let backButton = document.querySelector(".back-button");
 
+if (backButton) {
+  backButton.addEventListener("click", () => {
+    window.history.back();
+  });
+}
 function hidePreloader() {
   const preloader = document.querySelector(".preloader");
   if (preloader) preloader.classList.add("hidden");

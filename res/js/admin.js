@@ -2,10 +2,27 @@ let blocks_en = [];
 let blocks_cs = [];
 let uploadedImgUrl = "";
 let editingId = null;
+let mainUploadPromise = null;
 
 const dropzone = document.getElementById("main-drop-zone");
 const fileInput = document.getElementById("file-input");
 const preview = document.getElementById("preview");
+const logoutBtn = document.getElementById("logout-btn");
+const cancelEditBtn = document.getElementById("cancel-edit-btn");
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } finally {
+      window.location.href = "/login";
+    }
+  });
+}
+
+if (cancelEditBtn) {
+  cancelEditBtn.addEventListener("click", cancelEdit);
+}
 
 document.querySelectorAll("[data-add-block]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -21,8 +38,13 @@ async function uploadFile(file) {
       method: "POST",
       body: formData,
     });
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return "";
+    }
+    if (!res.ok) throw new Error(`Upload failed (${res.status})`);
     const data = await res.json();
-    return data.url;
+    return data.url || "";
   } catch (err) {
     console.error("Chyba při uploadu souboru", err);
     return "";
@@ -37,8 +59,10 @@ async function handleFile(file) {
     preview.hidden = false;
   };
   reader.readAsDataURL(file);
-  uploadFile(file).then((url) => {
+  mainUploadPromise = uploadFile(file).then((url) => {
     uploadedImgUrl = url;
+    mainUploadPromise = null;
+    return url;
   });
 }
 
@@ -228,6 +252,7 @@ async function editArticle(id) {
     submitBtn.dataset.cs = "Uložit změny";
     submitBtn.dataset.en = "Save changes";
     submitBtn.textContent = isEn ? "Save changes" : "Uložit změny";
+    if (cancelEditBtn) cancelEditBtn.hidden = false;
 
     document
       .getElementById("article-form")
@@ -267,7 +292,12 @@ async function deleteArticle(id) {
       : "Opravdu chcete tento článek smazat?";
     if (!confirm(confirmMsg)) return;
 
-    await fetch(`/api/articles/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/articles/${id}`, { method: "DELETE" });
+    if (res.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    if (!res.ok) throw new Error(`Delete failed (${res.status})`);
     if (editingId === id) {
       cancelEdit();
     }
@@ -301,6 +331,10 @@ document
         }
       });
 
+      if (mainUploadPromise) {
+        await mainUploadPromise;
+      }
+
       const article = {
         title_cs: document.getElementById("title_cs").value,
         title_en: document.getElementById("title_en").value,
@@ -311,19 +345,38 @@ document
         img: uploadedImgUrl || "",
       };
 
+      const isEn = localStorage.getItem("lang") === "en";
+      let res;
       if (editingId) {
-        await fetch(`/api/articles/${editingId}`, {
+        res = await fetch(`/api/articles/${editingId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(article),
         });
-        cancelEdit();
       } else {
-        await fetch("/api/articles", {
+        res = await fetch("/api/articles", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(article),
         });
+      }
+
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      if (!res.ok) {
+        alert(
+          isEn
+            ? "Failed to save the article. Please try again."
+            : "Nepodařilo se uložit článek. Zkuste to znovu.",
+        );
+        return;
+      }
+
+      if (editingId) {
+        cancelEdit();
+      } else {
         e.target.reset();
         preview.hidden = true;
         uploadedImgUrl = "";

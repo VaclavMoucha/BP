@@ -196,18 +196,29 @@ a {
   text-decoration: none;
 }
 
-.navB a {
+.navB a,
+.navB .lang-btn {
   display: flex;
   align-items: center;
   height: 100%;
   padding: 0 1.1rem;
   transition: background-color 0.2s ease;
 }
-.navB:not(:first-child) a {
+.navB .lang-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.navB:not(:first-child) a,
+.navB:not(:first-child) .lang-btn {
   transition: opacity 0.2s ease;
 }
 
-.navB:not(:first-child) a:hover {
+.navB:not(:first-child) a:hover,
+.navB:not(:first-child) .lang-btn:hover {
   opacity: 0.72;
 }
 
@@ -265,10 +276,12 @@ a {
   border-bottom: none;
 }
 
-.dropdownMenu .navB a {
+.dropdownMenu .navB a,
+.dropdownMenu .navB .lang-btn {
   display: block;
   padding: 0.85rem 0;
   width: 100%;
+  text-align: left;
 }
 
 .header-container li:first-child {

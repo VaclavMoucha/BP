@@ -40,11 +40,11 @@ function renderBlocksClient(blocks, fallback) {
   }
   return fallback ? `<p class="article-block-text">${fallback}</p>` : "";
 }
-async function renderList() {
+async function renderList(force = false) {
   const list = document.querySelector(".article-list");
   const lang = getLang();
   if (!list) return;
-  if (list.children.length > 0 && getLang() === "cs") return;
+  if (!force && list.children.length > 0 && lang === "cs") return;
   try {
     const res = await fetch("/api/articles");
     const articles = await res.json();

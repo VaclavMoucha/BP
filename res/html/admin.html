@@ -26,6 +26,9 @@
               <span data-en="ARTICLE" data-cs="SPRÁVA">SPRÁVA</span>
               <span class="highlight" data-en="MANAGEMENT" data-cs="ČLÁNKŮ">ČLÁNKŮ</span>
             </h1>
+            <button type="button" id="logout-btn" class="admin-action-btn" data-en="Log out" data-cs="Odhlásit se">
+              Odhlásit se
+            </button>
           </div>
 
           <div class="admin-panel">
@@ -108,9 +111,14 @@
                 <input type="file" id="file-input" accept="image/*" hidden />
               </div>
               <img id="preview" alt="Náhled obrázku" hidden />
-              <button type="submit" class="admin-btn" data-en="Add article" data-cs="Přidat článek">
-                Přidat článek
-              </button>
+              <div class="admin-article-btns">
+                <button type="submit" class="admin-btn" data-en="Add article" data-cs="Přidat článek">
+                  Přidat článek
+                </button>
+                <button type="button" id="cancel-edit-btn" class="admin-action-btn" data-en="Cancel edit" data-cs="Zrušit úpravy" hidden>
+                  Zrušit úpravy
+                </button>
+              </div>
             </form>
             <h2 data-en="Existing articles" data-cs="Existující články">
               Existující články
