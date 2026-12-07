@@ -4,6 +4,30 @@ const mongoose = require("mongoose");
 const Article = require("../models/Article");
 
 const htmlDir = path.join(__dirname, "../res/html");
+const BASE_URL = "https://lbse.fm.tul.cz";
+const STATIC_SITEMAP_PATHS = [
+  "/",
+  "/about",
+  "/partners",
+  "/propose-project",
+  "/contacts",
+  "/battery",
+];
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function shorten(text = "", max = 155) {
+  const clean = String(text).replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
 
 
 function loadPartial(filePath) {
@@ -105,11 +129,64 @@ async function renderArticleDetail(req, res) {
       </div>
     `;
 
+    const siteName = "Laboratoř bateriových systémů a emobility";
+    const safeTitle = escapeHtml(article.title_cs || "Článek");
+    const safeDesc = escapeHtml(shorten(article.perex_cs || "Články a novinky z laboratoře bateriových systémů a emobility při TUL."));
+    const articleUrl = `${BASE_URL}/article/${article._id}`;
+    const rawImg = article.img || "/img/hero.webp";
+    const imageUrl = rawImg.startsWith("http") ? rawImg : `${BASE_URL}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
+    const safeImageUrl = escapeHtml(imageUrl);
+
+    const jsonLd = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: article.title_cs || "",
+      description: shorten(article.perex_cs || ""),
+      image: imageUrl,
+      datePublished: article.date ? new Date(article.date).toISOString() : undefined,
+      mainEntityOfPage: articleUrl,
+      publisher: {
+        "@type": "Organization",
+        name: siteName,
+        url: BASE_URL,
+      },
+    }).replace(/</g, "\\u003c");
+
     let html = renderPage("article.html");
-    html = html.replace(
-      /<div class="article-detail">[\s\S]*?<\/div>/,
-      `<div class="article-detail">${detailHTML}</div>`
-    );
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle} | ${siteName}</title>`)
+      .replace(
+        /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+        `<meta name="description" content="${safeDesc}" />`
+      )
+      .replace(
+        /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
+        `<link rel="canonical" href="${articleUrl}" />`
+      )
+      .replace(
+        /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
+        `<meta property="og:title" content="${safeTitle}" />`
+      )
+      .replace(
+        /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
+        `<meta property="og:description" content="${safeDesc}" />`
+      )
+      .replace(
+        /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
+        `<meta property="og:url" content="${articleUrl}" />`
+      )
+      .replace(
+        /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
+        `<meta property="og:image" content="${safeImageUrl}" />`
+      )
+      .replace(
+        "<!-- ARTICLE_JSONLD -->",
+        `<script type="application/ld+json">${jsonLd}</script>`
+      )
+      .replace(
+        /<div class="article-detail">[\s\S]*?<\/div>/,
+        `<div class="article-detail">${detailHTML}</div>`
+      );
     res.send(html);
   } catch (err) {
     res.status(500).send("Chyba serveru");
@@ -120,8 +197,29 @@ function sendRobots(req, res) {
   res.sendFile(path.join(__dirname, "../robots.txt"));
 }
 
-function sendSitemap(req, res) {
-  res.sendFile(path.join(__dirname, "../sitemap.xml"));
+async function sendSitemap(req, res) {
+  try {
+    const articles = await Article.find({}, "_id date").sort({ date: -1 }).lean();
+    const staticUrls = STATIC_SITEMAP_PATHS.map(
+      (p) => `  <url>\n    <loc>${BASE_URL}${p}</loc>\n  </url>`
+    );
+    const articleUrls = articles.map((a) => {
+      const lastmod = a.date
+        ? `\n    <lastmod>${new Date(a.date).toISOString().split("T")[0]}</lastmod>`
+        : "";
+      return `  <url>\n    <loc>${BASE_URL}/article/${a._id}</loc>${lastmod}\n  </url>`;
+    });
+
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      [...staticUrls, ...articleUrls].join("\n") +
+      `\n</urlset>`;
+
+    res.type("application/xml").send(xml);
+  } catch (err) {
+    res.sendFile(path.join(__dirname, "../sitemap.xml"));
+  }
 }
 
 function renderNotFound(req, res) {

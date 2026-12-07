@@ -1,6 +1,9 @@
 User-agent: *
-Disallow: /admin.html
-Disallow: /login.html
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
+Disallow: /html/
+Allow: /api/images
 
 
 Sitemap: https://lbse.fm.tul.cz/sitemap.xml

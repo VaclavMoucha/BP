@@ -10,12 +10,12 @@
         <loc>https://lbse.fm.tul.cz/partners</loc>
     </url>
     <url>
-        <loc>https://lbse.fm.tul.cz/training</loc>
-    </url>
-    <url>
         <loc>https://lbse.fm.tul.cz/propose-project</loc>
     </url>
     <url>
         <loc>https://lbse.fm.tul.cz/contacts</loc>
+    </url>
+    <url>
+        <loc>https://lbse.fm.tul.cz/battery</loc>
     </url>
 </urlset>

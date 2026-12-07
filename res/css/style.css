@@ -380,6 +380,10 @@ a {
 }
 
 /* PreLoader */
+.no-js .preloader {
+  display: none;
+}
+
 .preloader {
   position: fixed;
   inset: 0;
@@ -390,6 +394,7 @@ a {
   align-items: center;
   justify-content: center;
   z-index: 100;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
 }
 
 .preloader.hidden {
@@ -581,7 +586,7 @@ a {
   margin: 4rem 0 5rem;
 }
 
-#actualities h1 {
+#actualities h2 {
   text-align: center;
   font-family: var(--tul-font);
   font-size: clamp(1.5rem, 2.5vw, 2.2rem);
@@ -1168,6 +1173,7 @@ a {
   margin: 0 auto;
 }
 
+.contacts h1,
 .contacts h2 {
   font-size: clamp(1.4rem, 2.2vw, 1.75rem);
   color: var(--text-color);
@@ -1728,7 +1734,7 @@ img {
     margin: 3rem 0;
   }
 
-  #actualities h1 {
+  #actualities h2 {
     margin-bottom: 2rem;
     letter-spacing: 0.08em;
   }
