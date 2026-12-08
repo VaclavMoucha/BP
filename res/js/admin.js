@@ -7,8 +7,28 @@ let mainUploadPromise = null;
 const dropzone = document.getElementById("main-drop-zone");
 const fileInput = document.getElementById("file-input");
 const preview = document.getElementById("preview");
+const previewWrap = document.getElementById("main-preview-wrap");
+const clearMainImgBtn = document.getElementById("clear-main-img-btn");
 const logoutBtn = document.getElementById("logout-btn");
 const cancelEditBtn = document.getElementById("cancel-edit-btn");
+
+function setMainPreview(src) {
+  if (src) {
+    preview.src = src;
+    if (previewWrap) previewWrap.hidden = false;
+  } else {
+    preview.removeAttribute("src");
+    if (previewWrap) previewWrap.hidden = true;
+  }
+}
+
+if (clearMainImgBtn) {
+  clearMainImgBtn.addEventListener("click", () => {
+    uploadedImgUrl = "";
+    fileInput.value = "";
+    setMainPreview("");
+  });
+}
 
 if (logoutBtn) {
   logoutBtn.addEventListener("click", async () => {
@@ -55,8 +75,7 @@ async function handleFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
   const reader = new FileReader();
   reader.onload = (e) => {
-    preview.src = e.target.result;
-    preview.hidden = false;
+    setMainPreview(e.target.result);
   };
   reader.readAsDataURL(file);
   mainUploadPromise = uploadFile(file).then((url) => {
@@ -108,6 +127,15 @@ function removeBlock(lang, id) {
   renderBlocks(lang);
 }
 
+function moveBlock(lang, id, direction) {
+  const blocks = lang === "cs" ? blocks_cs : blocks_en;
+  const idx = blocks.findIndex((b) => b.id === id);
+  const targetIdx = idx + direction;
+  if (idx === -1 || targetIdx < 0 || targetIdx >= blocks.length) return;
+  [blocks[idx], blocks[targetIdx]] = [blocks[targetIdx], blocks[idx]];
+  renderBlocks(lang);
+}
+
 function renderBlocks(lang) {
   const blocks = lang === "cs" ? blocks_cs : blocks_en;
   const container = document.getElementById(`blocks-${lang}`);
@@ -117,28 +145,46 @@ function renderBlocks(lang) {
 
   container.innerHTML = blocks
     .map(
-      (block) => `
+      (block, index) => `
     <div class="block-item" data-id="${block.id}">
       <div class="block-header">
-        <span data-cs="${block.type === "text" ? "Text" : "Obrázek"}" data-en="${block.type === "text" ? "Text" : "Image"}">
+        <span class="block-badge" data-cs="${block.type === "text" ? "Text" : "Obrázek"}" data-en="${block.type === "text" ? "Text" : "Image"}">
           ${block.type === "text" ? "Text" : isEn ? "Image" : "Obrázek"}
         </span>
-        <button type="button" data-remove-block="${block.id}">x</button>
+        <div class="block-controls">
+          <button type="button" class="block-ctrl-btn" data-move-block="${block.id}" data-dir="-1" title="${isEn ? "Move up" : "Posunout nahoru"}" ${index === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" class="block-ctrl-btn" data-move-block="${block.id}" data-dir="1" title="${isEn ? "Move down" : "Posunout dolů"}" ${index === blocks.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" class="block-ctrl-btn block-ctrl-danger" data-remove-block="${block.id}" title="${isEn ? "Remove block" : "Smazat blok"}">✕</button>
+        </div>
       </div>
       ${
         block.type === "text"
           ? `<textarea class="admin-text-area" data-text-block="${block.id}" placeholder="${isEn ? "Paragraph text..." : "Text odstavce..."}">${escapeHtml(block.content)}</textarea>`
-          : `<div id="drop-block-${block.id}" class="drop-zone">
-              <span data-cs="Přetáhni obrázek sem, nebo" data-en="Drag an image here, or">${isEn ? "Drag an image here, or" : "Přetáhni obrázek sem, nebo"}</span>
+          : `${block.content ? `<div class="block-img-preview"><img src="${escapeHtml(block.content)}" alt="" /></div>` : ""}
+            <div id="drop-block-${block.id}" class="drop-zone drop-zone-compact">
+              <span data-cs="${block.content ? "Přetáhni nový obrázek pro výměnu, nebo" : "Přetáhni obrázek sem, nebo"}" data-en="${block.content ? "Drag a new image to replace, or" : "Drag an image here, or"}">${
+                block.content
+                  ? isEn
+                    ? "Drag a new image to replace, or"
+                    : "Přetáhni nový obrázek pro výměnu, nebo"
+                  : isEn
+                    ? "Drag an image here, or"
+                    : "Přetáhni obrázek sem, nebo"
+              }</span>
               <label for="file-block-${block.id}" data-cs="vyber soubor" data-en="choose a file">${isEn ? "choose a file" : "vyber soubor"}</label>
               <input type="file" id="file-block-${block.id}" accept="image/*" hidden />
-            </div>
-            ${block.content ? `<img src="${escapeHtml(block.content)}" style="max-height:100px;margin-top:0.5rem;border-radius:6px;" />` : ""}`
+            </div>`
       }
     </div>
   `,
     )
     .join("");
+
+  container.querySelectorAll("[data-move-block]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      moveBlock(lang, Number(btn.dataset.moveBlock), Number(btn.dataset.dir));
+    });
+  });
 
   container.querySelectorAll("[data-remove-block]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -203,8 +249,8 @@ async function loadAdminArticles() {
       <span data-cs="${escapeHtml(article.title_cs)}" data-en="${escapeHtml(article.title_en)}">${escapeHtml(isEn ? article.title_en : article.title_cs)}</span>
       <span class="article-date">${formatDate(article.date)}</span>
       <div class="admin-article-btns">
-        <button class="admin-action-btn" data-action="edit" data-id="${escapeHtml(article._id)}" data-cs="Upravit" data-en="Edit">${isEn ? "Edit" : "Upravit"}</button>
-        <button class="admin-action-btn" data-action="delete" data-id="${escapeHtml(article._id)}" data-cs="Smazat" data-en="Delete">${isEn ? "Delete" : "Smazat"}</button>
+        <button type="button" class="admin-btn-secondary" data-action="edit" data-id="${escapeHtml(article._id)}" data-cs="Upravit" data-en="Edit">${isEn ? "Edit" : "Upravit"}</button>
+        <button type="button" class="admin-btn-danger" data-action="delete" data-id="${escapeHtml(article._id)}" data-cs="Smazat" data-en="Delete">${isEn ? "Delete" : "Smazat"}</button>
       </div>
     </div>
   `,
@@ -239,9 +285,11 @@ async function editArticle(id) {
     renderBlocks("en");
 
     if (article.img) {
-      preview.src = article.img;
-      preview.hidden = false;
+      setMainPreview(article.img);
       uploadedImgUrl = article.img;
+    } else {
+      setMainPreview("");
+      uploadedImgUrl = "";
     }
 
     editingId = id;
@@ -270,7 +318,7 @@ function cancelEdit() {
   renderBlocks("cs");
   renderBlocks("en");
   document.getElementById("article-form").reset();
-  preview.hidden = true;
+  setMainPreview("");
 
   const isEn = localStorage.getItem("lang") === "en";
   const submitBtn = document.querySelector(
@@ -378,7 +426,7 @@ document
         cancelEdit();
       } else {
         e.target.reset();
-        preview.hidden = true;
+        setMainPreview("");
         uploadedImgUrl = "";
         blocks_cs = [];
         blocks_en = [];

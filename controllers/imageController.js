@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const sharp = require("sharp");
 const Image = require("../models/Image");
 
-const uploadsDir = path.join(__dirname, "..", "res", "uploads");
+const uploadsDir = path.join(__dirname, "..", "uploads");
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 
@@ -30,7 +30,7 @@ async function uploadImage(req, res) {
     res.status(201).json({ url: "/api/images/" + image._id });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Chyba serveru: " + err.message });
+    res.status(500).json({ error: "Chyba serveru" });
   }
 }
 
