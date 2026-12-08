@@ -24,6 +24,7 @@ const session = require("express-session");
 const { MongoStore } = require("connect-mongo");
 const mongoose = require("mongoose");
 const compression = require("compression");
+const multer = require("multer");
 const sessionName = require("./sessionName");
 const articlesRouter = require("./routes/articleRoutes");
 const authRouter = require("./routes/authRoutes");
@@ -100,5 +101,23 @@ app.use("/api/articles", articlesRouter);
 app.use("/api", authRouter);
 app.use("/api/images", imagesRouter);
 app.use("/", pagesRouter);
+
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ error: "Soubor je příliš velký." });
+    }
+    if (err.code === "LIMIT_FILE_COUNT") {
+      return res.status(400).json({ error: "Příliš mnoho souborů najednou." });
+    }
+    return res.status(400).json({ error: "Chyba při nahrávání souboru." });
+  }
+  console.error(err);
+  if (res.headersSent) return next(err);
+  if (req.path.startsWith("/api/")) {
+    return res.status(500).json({ error: "Chyba serveru" });
+  }
+  return res.status(500).send("Chyba serveru");
+});
 
 module.exports = app;

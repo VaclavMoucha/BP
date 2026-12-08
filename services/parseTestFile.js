@@ -114,19 +114,21 @@ function parseStepPlan(workbook) {
   });
   if (!col["Step Name"] || !col["Current(A)"]) return [];
 
+  const val = (row, name) => (col[name] ? row.getCell(col[name]).value : null);
+
   const plan = [];
   sheet.eachRow((row, n) => {
     if (n <= headerRow) return;
-    const idx = toNum(row.getCell(col["Step Index"]).value);
+    const idx = toNum(val(row, "Step Index"));
     if (idx === null) return;
     plan.push({
       stepIndex: idx,
-      name: row.getCell(col["Step Name"]).value,
-      timeSec: toSeconds(row.getCell(col["Step Time(hh:mm:ss.ms)"]).value),
-      voltage: toNum(row.getCell(col["Voltage(V)"]).value),
-      currentA: toNum(row.getCell(col["Current(A)"]).value),
-      cutoffVoltage: toNum(row.getCell(col["Cut-off voltage (V)"]).value),
-      cutoffCurrentA: toNum(row.getCell(col["Cut-off curr.(A)"]).value),
+      name: val(row, "Step Name"),
+      timeSec: toSeconds(val(row, "Step Time(hh:mm:ss.ms)")),
+      voltage: toNum(val(row, "Voltage(V)")),
+      currentA: toNum(val(row, "Current(A)")),
+      cutoffVoltage: toNum(val(row, "Cut-off voltage (V)")),
+      cutoffCurrentA: toNum(val(row, "Cut-off curr.(A)")),
     });
   });
   return plan;

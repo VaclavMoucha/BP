@@ -110,6 +110,16 @@ if (batterySelect && testSelect && dataDrop) {
 
   /* ---------- spodní seznam článků a testů možnost modifikace nebo smazání ---------- */
 
+  const esc = (str = "") =>
+    typeof escapeHtml === "function"
+      ? escapeHtml(str)
+      : String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
   function renderAdminList() {
     if (!adminListEl) return;
     adminListEl.innerHTML = "";
@@ -124,12 +134,13 @@ if (batterySelect && testSelect && dataDrop) {
       batRow.className = "admin-article-item admin-battery-item";
 
       const batMeta = `${b.nominalAh} Ah${b.chemistry ? ` · ${b.chemistry}` : ""} · SOH ${b.sohLimitPercent ?? 80} %`;
+      const batId = esc(b._id);
       batRow.innerHTML = `
-        <span class="admin-item-tag">${batMeta}</span>
-        <strong>${b.name}</strong>
+        <span class="admin-item-tag">${esc(batMeta)}</span>
+        <strong>${esc(b.name)}</strong>
         <div class="admin-article-btns">
-          <button type="button" class="admin-action-btn" data-action="edit-battery" data-battery-id="${b._id}">Upravit</button>
-          <button type="button" class="admin-action-btn" data-action="delete-battery" data-battery-id="${b._id}">Smazat</button>
+          <button type="button" class="admin-action-btn" data-action="edit-battery" data-battery-id="${batId}">Upravit</button>
+          <button type="button" class="admin-action-btn" data-action="delete-battery" data-battery-id="${batId}">Smazat</button>
         </div>
       `;
       adminListEl.appendChild(batRow);
@@ -141,13 +152,14 @@ if (batterySelect && testSelect && dataDrop) {
         const c = t.conditions || {};
         const dodText = c.dodFrom != null && c.dodTo != null ? `${c.dodFrom}–${c.dodTo} % DoD` : "Test";
         const title = t.sampleId ? `${t.label} · ${t.sampleId}` : t.label;
+        const testId = esc(t._id);
 
         testRow.innerHTML = `
-          <span class="admin-item-tag">↳ ${dodText}</span>
-          <span>${title}</span>
+          <span class="admin-item-tag">↳ ${esc(dodText)}</span>
+          <span>${esc(title)}</span>
           <div class="admin-article-btns">
-            <button type="button" class="admin-action-btn" data-action="edit-test" data-battery-id="${b._id}" data-test-id="${t._id}">Upravit</button>
-            <button type="button" class="admin-action-btn" data-action="delete-test" data-battery-id="${b._id}" data-test-id="${t._id}">Smazat</button>
+            <button type="button" class="admin-action-btn" data-action="edit-test" data-battery-id="${batId}" data-test-id="${testId}">Upravit</button>
+            <button type="button" class="admin-action-btn" data-action="delete-test" data-battery-id="${batId}" data-test-id="${testId}">Smazat</button>
           </div>
         `;
         adminListEl.appendChild(testRow);
