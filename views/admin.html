@@ -21,12 +21,12 @@
     <div class="container">
       <div class="page-wrapper">
         <main class="main">
-          <div class="hero-block">
+          <div class="hero-block admin-hero-row">
             <h1>
               <span data-en="ARTICLE" data-cs="SPRÁVA">SPRÁVA</span>
               <span class="highlight" data-en="MANAGEMENT" data-cs="ČLÁNKŮ">ČLÁNKŮ</span>
             </h1>
-            <button type="button" id="logout-btn" class="admin-action-btn" data-en="Log out" data-cs="Odhlásit se">
+            <button type="button" id="logout-btn" class="admin-btn-secondary" data-en="Log out" data-cs="Odhlásit se">
               Odhlásit se
             </button>
           </div>
@@ -110,12 +110,17 @@
                 </label>
                 <input type="file" id="file-input" accept="image/*" hidden />
               </div>
-              <img id="preview" alt="Náhled obrázku" hidden />
+              <div class="main-preview-wrap" id="main-preview-wrap" hidden>
+                <img id="preview" alt="Náhled obrázku" />
+                <button type="button" id="clear-main-img-btn" class="admin-btn-danger" data-cs="Odebrat obrázek" data-en="Remove image">
+                  Odebrat obrázek
+                </button>
+              </div>
               <div class="admin-article-btns">
                 <button type="submit" class="admin-btn" data-en="Add article" data-cs="Přidat článek">
                   Přidat článek
                 </button>
-                <button type="button" id="cancel-edit-btn" class="admin-action-btn" data-en="Cancel edit" data-cs="Zrušit úpravy" hidden>
+                <button type="button" id="cancel-edit-btn" class="admin-btn-secondary" data-en="Cancel edit" data-cs="Zrušit úpravy" hidden>
                   Zrušit úpravy
                 </button>
               </div>

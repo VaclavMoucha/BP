@@ -26,19 +26,42 @@ function setMeta(title, description) {
   }
   meta.content = description;
 }
+function safeEscape(str = "") {
+  if (typeof escapeHtml === "function") return escapeHtml(str);
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeImageUrl(url, fallback = "") {
+  if (typeof url !== "string") return fallback;
+  const trimmed = url.trim();
+  if (/^\/(api\/images|img)\/[a-zA-Z0-9._-]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
 function renderBlocksClient(blocks, fallback) {
   if (blocks && blocks.length != 0) {
     return blocks
       .map((block) => {
         if (block.type === "text")
-          return `<p class ="article-block-text">${block.content}</p>`;
-        if (block.type === "image")
-          return `<img class="article-block-image" src="${block.content}" alt="Obrázek" loading="lazy">  `;
+          return `<p class="article-block-text">${safeEscape(block.content)}</p>`;
+        if (block.type === "image") {
+          const safeSrc = sanitizeImageUrl(block.content);
+          return safeSrc
+            ? `<img class="article-block-img" src="${safeEscape(safeSrc)}" alt="Obrázek" loading="lazy" />`
+            : "";
+        }
         return "";
       })
       .join("");
   }
-  return fallback ? `<p class="article-block-text">${fallback}</p>` : "";
+  return fallback ? `<p class="article-block-text">${safeEscape(fallback)}</p>` : "";
 }
 async function renderList(force = false) {
   const list = document.querySelector(".article-list");
@@ -49,18 +72,25 @@ async function renderList(force = false) {
     const res = await fetch("/api/articles");
     const articles = await res.json();
     list.innerHTML = articles
-      .map(
-        (article) => `
-      <a href="/article/${article._id}" class="article-card">
-        <img src="${article.img || "/img/placeholder.jpg"}" alt="${article["title_" + lang]}" loading="lazy" />
+      .map((article) => {
+        const titleCs = safeEscape(article.title_cs);
+        const titleEn = safeEscape(article.title_en);
+        const perexCs = safeEscape(article.perex_cs);
+        const perexEn = safeEscape(article.perex_en);
+        const activeTitle = safeEscape(article["title_" + lang]);
+        const activePerex = safeEscape(article["perex_" + lang]);
+        const imgSrc = safeEscape(sanitizeImageUrl(article.img, "/img/placeholder.jpg"));
+        return `
+      <a href="/article/${safeEscape(article._id)}" class="article-card">
+        <img src="${imgSrc}" alt="${activeTitle}" loading="lazy" />
         <div class="article-info">
-          <h2 data-cs="${article.title_cs}" data-en="${article.title_en}">${article["title_" + lang]}</h2>
+          <h2 data-cs="${titleCs}" data-en="${titleEn}">${activeTitle}</h2>
           <span class="article-date">${formatDate(article.date)}</span>
-          <p data-cs="${article.perex_cs}" data-en="${article.perex_en}">${article["perex_" + lang]}</p>
+          <p data-cs="${perexCs}" data-en="${perexEn}">${activePerex}</p>
         </div>
       </a>
-    `,
-      )
+    `;
+      })
       .join("");
   } catch (err) {
     console.warn("articles.js: fetch selhal", err);
@@ -76,10 +106,14 @@ async function renderArticle(){
     const res = await fetch(`/api/articles/${id}`);
     if (!res.ok) return;
     const article = await res.json();
+    const titleCs = safeEscape(article.title_cs);
+    const titleEn = safeEscape(article.title_en);
+    const activeTitle = safeEscape(article["title_" + lang]);
+    const imgSrc = safeEscape(sanitizeImageUrl(article.img, "/img/placeholder.jpg"));
     detail.innerHTML = `
-    <h1 data-cs="${article.title_cs}" data-en="${article.title_en}">${article["title_" + lang]}</h1>
+      <h1 data-cs="${titleCs}" data-en="${titleEn}">${activeTitle}</h1>
       <span class="article-date">${formatDate(article.date)}</span>
-      <img src="${article.img || "/img/placeholder.jpg"}" alt="${article["title_" + lang]}" />
+      <img src="${imgSrc}" alt="${activeTitle}" />
       <div class="article-content">
         ${renderBlocksClient(article["blocks_" + lang], article["content_" + lang])}
       </div>

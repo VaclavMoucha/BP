@@ -19,9 +19,11 @@ async function login(req, res) {
       return res.status(401).json({ success: false });
     }
 
+    const userBuf = Buffer.from(username, "utf8");
+    const validBuf = Buffer.from(validUsername, "utf8");
     const usernameMatch =
-      username.length === validUsername.length &&
-      crypto.timingSafeEqual(Buffer.from(username), Buffer.from(validUsername));
+      userBuf.length === validBuf.length &&
+      crypto.timingSafeEqual(userBuf, validBuf);
 
     const passwordMatch = await argon2.verify(validPasswordHash, password);
 
@@ -49,7 +51,12 @@ function logout(req, res) {
       return res.status(500).json({ success: false });
     }
 
-    res.clearCookie(sessionName);
+    res.clearCookie(sessionName, {
+      path: "/",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    });
     res.json({ success: true });
   });
 }
